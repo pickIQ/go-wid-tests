@@ -7,6 +7,11 @@ import (
 	"strings"
 )
 
+var (
+	//go:embed "templates/*"
+	postTemplates embed.FS
+)
+
 type Post struct {
 	Title, Description, Body string
 	Tags                     []string
@@ -16,13 +21,8 @@ type PostRenderer struct {
 	templ *template.Template
 }
 
-var (
-	//go:embed "templates/*"
-	postTemplate embed.FS
-)
-
 func NewPostRenderer() (*PostRenderer, error) {
-	templ, err := template.ParseFS(postTemplate, "templates/*.gohtml")
+	templ, err := template.ParseFS(postTemplates, "templates/*.gohtml")
 	if err != nil {
 		return nil, err
 	}
