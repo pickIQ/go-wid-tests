@@ -1,23 +1,27 @@
 package arrays
 
 func Sum(array []int) int {
-	sum := 0
-
-	for _, v := range array {
-		sum += v
-	}
-
-	return sum
+	add := func(acc, x int) int { return acc + x }
+	return Reduce(array, add, 0)
 }
 
 func SumAllTails(numberToSum ...[]int) []int {
-	var sums []int
-	for _, numbers := range numberToSum {
-		if len(numbers) == 0 {
-			sums = append(sums, 0)
+	sumTail := func(acc, x []int) []int {
+		if len(x) == 0 {
+			return append(acc, 0)
 		} else {
-			sums = append(sums, Sum(numbers[1:]))
+			tail := x[1:]
+			return append(acc, Sum(tail))
 		}
 	}
-	return sums
+
+	return Reduce(numberToSum, sumTail, []int{})
+}
+
+func Reduce[T any](collection []T, f func(T, T) T, initialValue T) T {
+	var resultValue = initialValue
+	for _, value := range collection {
+		resultValue = f(resultValue, value)
+	}
+	return resultValue
 }
