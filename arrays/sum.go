@@ -17,11 +17,3 @@ func SumAllTails(numberToSum ...[]int) []int {
 
 	return Reduce(numberToSum, sumTail, []int{})
 }
-
-func Reduce[T any](collection []T, f func(T, T) T, initialValue T) T {
-	var resultValue = initialValue
-	for _, value := range collection {
-		resultValue = f(resultValue, value)
-	}
-	return resultValue
-}
