@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"sort"
 )
@@ -31,6 +32,26 @@ func NewFileSystemPlayerStore(file *os.File) (*FileSystemPlayerStore, error) {
 		database: json.NewEncoder(&tape{file}),
 		league:   league,
 	}, nil
+}
+
+func NewFileSystemPlayerStoreFromFile(path string) (*FileSystemPlayerStore, func(), error) {
+	db, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE, 0666)
+
+	if err != nil {
+		log.Fatalf("problem opening %s %v", path, err)
+	}
+
+	closeFunc := func() {
+		db.Close()
+	}
+
+	store, err := NewFileSystemPlayerStore(db)
+
+	if err != nil {
+		log.Fatalf("problem creating file system player store, %v ", err)
+	}
+
+	return store, closeFunc, nil
 }
 
 func (fs *FileSystemPlayerStore) GetLeague() League {
@@ -75,10 +96,6 @@ func initialisePlayerDBFile(file *os.File) error {
 	if info.Size() == 0 {
 		file.Write([]byte("[]"))
 		file.Seek(0, io.SeekStart)
-	}
-
-	if err != nil {
-		return fmt.Errorf("problem loading player store from file %s, %v", file.Name(), err)
 	}
 
 	return nil
