@@ -17,7 +17,9 @@ func main() {
 		log.Fatal(err)
 	}
 
+	game := poker.NewTexasHoldem(store, poker.BlindAlerterFunc(poker.StdOutAlerter))
+
 	fmt.Println("Let's play poker")
 	fmt.Println("Type {Name} wins to record a win")
-	poker.NewCLI(store, os.Stdin, poker.BlindAlerterFunc(poker.StdOutAlerter)).PlayPoker()
+	poker.NewCLI(os.Stdin, os.Stdout, game).PlayPoker()
 }
