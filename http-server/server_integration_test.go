@@ -1,22 +1,27 @@
-package poker
+package poker_test
 
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
+
+	poker "go-wid-tests/http-server"
 )
 
-// server_integration_test.go
 func TestRecordingWinsAndRetrievingThem(t *testing.T) {
-	database, removeFile := createTempFile(t, "[]")
-	defer removeFile()
-	store, err := NewFileSystemPlayerStore(database)
+	database, err := os.CreateTemp(t.TempDir(), "db")
+	if err != nil {
+		t.Fatalf("could not create temp file %v", err)
+	}
+	defer database.Close()
 
+	store, err := poker.NewFileSystemPlayerStore(database)
 	if err != nil {
 		t.Fatalf("problem creating file system player store, %v", err)
 	}
 
-	server, _ := NewPlayerServer(store)
+	server := mustMakePlayerServer(t, store, dummyGame)
 	player := "Pepper"
 
 	server.ServeHTTP(httptest.NewRecorder(), newPostWinRequest(player))
@@ -37,9 +42,9 @@ func TestRecordingWinsAndRetrievingThem(t *testing.T) {
 		assertStatus(t, response, http.StatusOK)
 
 		got := getLeagueFromResponse(t, response.Body)
-		want := []Player{
+		want := []poker.Player{
 			{"Pepper", 3},
 		}
-		assertLeague(t, got, want)
+		poker.AssertLeague(t, got, want)
 	})
 }
